@@ -371,6 +371,7 @@ Every field of `documentBackfillConfig` is listed here; a test in `orchestration
 | --- |------------| --- | --- |
 | `spec.documentBackfillConfig.podReplicas` | Safe | Throughput only | ❌ |
 | `spec.documentBackfillConfig.minPodReplicas` | Safe |  | ❌ |
+| `spec.documentBackfillConfig.statusCheckRetryLimit` | Safe | Workflow polling limit only | ❌ |
 | `spec.documentBackfillConfig.jvmArgs` | Safe |  | ❌ |
 | `spec.documentBackfillConfig.loggingConfigurationOverrideConfigMap` | Safe |  | ❌ |
 | `spec.documentBackfillConfig.logLevels` | Safe | Rolls the pods | ❌ |

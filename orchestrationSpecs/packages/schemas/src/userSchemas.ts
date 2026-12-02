@@ -1125,12 +1125,17 @@ export const USER_METADATA_OPTIONS = withOtelExportOptions(z.object({
     ]);
 }));
 
+export const DEFAULT_STATUS_CHECK_RETRY_LIMIT = 900;
+
 export const USER_RFS_WORKFLOW_OPTIONS = withScalableServiceValidation(z.object({
     ...scalableServiceWorkflowOptions(
         "RFS document backfill",
         "Number of RFS worker pod replicas. Each replica independently acquires and processes snapshot shards in parallel —" +
             " throughput scales linearly up to the total number of source shards."
     ).shape,
+    statusCheckRetryLimit: z.number().default(DEFAULT_STATUS_CHECK_RETRY_LIMIT).optional()
+        .describe("Maximum number of workflow-level status checks while waiting for RFS document backfill to finish. " +
+            `Checks use bounded exponential backoff (5s doubling up to a 5 minute cap), so the default of ${DEFAULT_STATUS_CHECK_RETRY_LIMIT} keeps long-running single-replica migrations bounded but avoids giving up after 200 polls.`),
     jvmArgs: z.string().default("").optional()
         .describe(JVM_ARGS_DESC),
     loggingConfigurationOverrideConfigMap: z.string().default("").optional()

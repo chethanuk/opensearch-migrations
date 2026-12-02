@@ -10,6 +10,7 @@ import {
     ARGO_FILE_SOURCE_VOLUME_MOUNT,
     ARGO_RFS_OPTIONS,
     ARGO_RFS_WORKFLOW_OPTION_KEYS,
+    DEFAULT_STATUS_CHECK_RETRY_LIMIT,
 } from "@opensearch-migrations/schemas";
 import {MigrationConsole} from "./migrationConsole";
 import {ResourceManagement} from "./resourceManagement";
@@ -458,6 +459,7 @@ const documentBulkLoadBaseBuilder = WorkflowBuilder.create({
         .addRequiredInput("targetK8sLabel", typeToken<string>())
         .addRequiredInput("snapshotK8sLabel", typeToken<string>())
         .addRequiredInput("fromSnapshotMigrationK8sLabel", typeToken<string>())
+        .addOptionalInput("statusCheckRetryLimit", c => DEFAULT_STATUS_CHECK_RETRY_LIMIT)
         .addOptionalInput("taskK8sLabel", c => "reindexFromSnapshotStatusCheck")
         .addInputsFromRecord(makeRequiredImageParametersForKeys(["MigrationConsole"]))
         .addSteps(b => b
@@ -468,7 +470,7 @@ const documentBulkLoadBaseBuilder = WorkflowBuilder.create({
                 }))
         )
         .addRetryParameters({
-            limit: "200",
+            limit: makeStringTypeProxy("{{inputs.parameters.statusCheckRetryLimit}}"),
             retryPolicy: "Always",
             backoff: {duration: "5", factor: "2", cap: "300"}
         })
@@ -481,6 +483,7 @@ const documentBulkLoadBaseBuilder = WorkflowBuilder.create({
         .addRequiredInput("targetK8sLabel", typeToken<string>())
         .addRequiredInput("snapshotK8sLabel", typeToken<string>())
         .addRequiredInput("fromSnapshotMigrationK8sLabel", typeToken<string>())
+        .addOptionalInput("statusCheckRetryLimit", c => DEFAULT_STATUS_CHECK_RETRY_LIMIT)
         .addOptionalInput("groupName_view", c => "checks")
         .addInputsFromRecord(makeRequiredImageParametersForKeys(["MigrationConsole"]))
         .addSteps(b => b
@@ -492,7 +495,8 @@ const documentBulkLoadBaseBuilder = WorkflowBuilder.create({
                     sourceK8sLabel: b.inputs.sourceK8sLabel,
                     targetK8sLabel: b.inputs.targetK8sLabel,
                     snapshotK8sLabel: b.inputs.snapshotK8sLabel,
-                    fromSnapshotMigrationK8sLabel: b.inputs.fromSnapshotMigrationK8sLabel
+                    fromSnapshotMigrationK8sLabel: b.inputs.fromSnapshotMigrationK8sLabel,
+                    statusCheckRetryLimit: b.inputs.statusCheckRetryLimit
                 }))
         )
     )
@@ -683,6 +687,11 @@ export const DocumentBulkLoad = documentBulkLoadBaseBuilder
                 c.register({
                     ...selectInputsForRegister(b, c),
                     configContents: c.steps.setupWaitForCompletion.outputs.configContents,
+                    statusCheckRetryLimit: expr.dig(
+                        expr.deserializeRecord(b.inputs.documentBackfillConfig),
+                        ["statusCheckRetryLimit"],
+                        DEFAULT_STATUS_CHECK_RETRY_LIMIT,
+                    ),
                     sourceK8sLabel: b.inputs.sourceLabel,
                     targetK8sLabel: expr.jsonPathStrict(b.inputs.targetConfig, "label"),
                     snapshotK8sLabel: expr.jsonPathStrict(b.inputs.snapshotConfig, "label"),
