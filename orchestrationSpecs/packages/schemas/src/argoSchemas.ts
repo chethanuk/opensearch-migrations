@@ -295,6 +295,7 @@ export const ARGO_RFS_OPTIONS = makeOptionalDefaultedFieldsRequired(
 export const ARGO_RFS_WORKFLOW_OPTION_KEYS = [
     "podReplicas",
     "minPodReplicas",
+    "statusCheckRetryLimit",
     "jvmArgs",
     "loggingConfigurationOverrideConfigMap",
     "logLevels",

@@ -252,6 +252,7 @@ exports[`resolved migration resources extracts resolved resource parameters from
       },
       "documentBackfillServerGeneratedIds": "AUTO",
       "documentBackfillSkipApproval": false,
+      "documentBackfillStatusCheckRetryLimit": 900,
       "documentBackfillUseRecoverySource": false,
       "documentBackfillUseTargetClusterForWorkCoordination": false,
       "externalSnapshotName": "",
